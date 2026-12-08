@@ -138,8 +138,8 @@ a { color: var(--accent) }
       <div class="g-step"><span class="g-n">3</span><div><h3>Tick the box when the task is done</h3><p>The next task appears on its own. Fell behind? It shows your oldest unfinished task first, marked "catching up".</p></div></div>
       <div class="g-step"><span class="g-n">4</span><div><h3>Save your check-in before you stop</h3><p>Enter minutes studied, what you did, and what distracted you, then tap <b>Save check-in</b>. Even 20 minutes counts. To fix an old entry, tap it under Recent sessions.</p></div></div>
       <div class="g-step"><span class="g-n">5</span><div><h3>Read your numbers</h3><p><b>Streak</b> is the number of days in a row. <b>Attendance</b> is the share of days you showed up. In the grid each square is a day: the darker it is, the longer you studied, and today has an outline.</p></div></div>
-      <div class="g-step"><span class="g-n">+</span><div><h3>Got extra time? Keep going</h3><p>Tick a task and the next one appears, even from next week. Reading lessons can be doubled up. Don't rush build tasks or skip the Sunday review. One check-in per day: if you study twice, open the same date and add your minutes. The <b>Pace</b> number shows how far ahead or behind the plan you are.</p></div></div>
-      <div class="g-step"><span class="g-n">6</span><div><h3>Every Sunday, do the review</h3><p>Did I ship? Did I earn? Write it in the check-in. To see the whole plan, scroll down and tap any week.</p></div></div>
+      <div class="g-step"><span class="g-n">+</span><div><h3>Got extra time? Keep going</h3><p>Tick a task and the next one appears, even from next week. Reading lessons can be doubled up. Don't rush build tasks or skip the weekly review. One check-in per day: if you study twice, open the same date and add your minutes. The <b>Pace</b> number shows how far ahead or behind the plan you are.</p></div></div>
+      <div class="g-step"><span class="g-n">6</span><div><h3>On Day 7 of each week, do the review</h3><p>Did I ship? Did I earn? Write it in the check-in. To see the whole plan, scroll down and tap any week.</p></div></div>
       <div class="g-phone">
         <h3>Put it on your phone</h3>
         <ol>
@@ -198,7 +198,8 @@ a { color: var(--accent) }
       <li>One track for 12 weeks. New shiny thing? Write it on a "later" list and close the tab.</li>
       <li>Shipped beats studied. Weeks 3, 6 and 9 end with a live URL, or the phase isn't done.</li>
       <li>No new courses mid-phase. The syllabus is <a href="https://github.com/microsoft/generative-ai-for-beginners" target="_blank" rel="noopener">Generative AI for Beginners</a> and <a href="https://github.com/microsoft/ai-agents-for-beginners" target="_blank" rel="noopener">AI Agents for Beginners</a>. <a href="https://github.com/microsoft/AI-For-Beginners" target="_blank" rel="noopener">AI For Beginners</a> is reference only.</li>
-      <li>Every Sunday, ask two things: did I ship? Did I earn? If not, cut something. Don't add anything.</li>
+      <li>Every weekly review, ask two things: did I ship? Did I earn? If not, cut something. Don't add anything.</li>
+      <li>Explain it back. After every build task, paste your code into AI and have it ask you 3 questions about it. If you can't answer one, fix that gap before you tick the task.</li>
     </ol>
   </section>
 </div>
@@ -213,10 +214,13 @@ const SL = "https://docs.streamlit.io/";
 const T = (id, day, text, how, links = []) => ({ id, day, text, how, links });
 const SWAP = "Their code uses Azure or GitHub Models. Use the oai-* files (plain OpenAI SDK) and replace their client lines with your 3 lines from week1/01_hello_llm.py: base_url, api_key, model.";
 const NOAZURE = "Do NOT create an Azure subscription or a Microsoft Foundry project. Their code samples need one; you'll build the same idea with Gemini instead.";
-const REVIEW = (id, extra) => T(id, "Day 7", "Sunday review", [
+const EXPLAIN = "Explain it back (~10 min): paste your code into Claude with this prompt: \"Quiz me on this code like an interviewer. Ask 3 questions one at a time, wait for my answer, then tell me what I got wrong. Don't give hints first.\" Can't answer one? Fix that gap before you tick this task.";
+const BUILD = new Set(["w1d", "w2d", "w3c", "w4d", "w5b", "w5c", "w7c", "w8c", "w9b"]);
+const QUIZ = topic => "Phase quiz (~30 min, no notes): ask Claude: \"Quiz me with 10 questions: 7 on " + topic + " and 3 on my own code (pasted below). One question at a time, no hints. Mark each answer, then give my score out of 10 and what to review.\" Write the score in today's check-in. Under 7? Spend the first 30 minutes of Monday on the questions you missed.";
+const REVIEW = (id, extra) => T(id, "Day 7", "Weekly review", [
   "Open this app and look at the week: the attendance squares, the ticked tasks, your check-ins (~10 min).",
   "In today's check-in, answer 5 lines: What did I learn? What did I build? What blocked or distracted me? Did I ship (push or deploy) anything? Did I earn anything this week?",
-  ...(extra ? [extra] : []),
+  ...[].concat(extra || []),
   "Pick next week's study time slots now, and keep them like appointments.",
   "Tick this task."]);
 const PHASES = [
@@ -327,11 +331,12 @@ const PHASES = [
         "Deploy, open the live URL, and test it.",
         "Write project1/README.md: what it does, the live link, a screenshot, how it works (3 lines), and the tech used."],
         [["Deploy on Streamlit Cloud", SL + "deploy/streamlit-community-cloud/deploy-your-app"], ["Keep your key secret", SL + "deploy/streamlit-community-cloud/deploy-your-app/secrets-management"]]),
-      T("w3e", "Day 7", "Post it, then do your Sunday review", [
+      T("w3e", "Day 7", "Post it, then do your weekly review", [
         "Record a 20–30 second screen video: paste a receipt, then the JSON appears. Ubuntu: Ctrl+Shift+Alt+R records the screen.",
         "Post on LinkedIn and X: the problem (\"typing invoices into spreadsheets is slow\"), what you built, the video, and the live link.",
         "Put the live link in your check-in and tick Shipped.",
-        "Do your Sunday review: 5 lines in the check-in (learned, built, blocked, shipped, earned)."]) ] } ] },
+        QUIZ("tokens, prompts, temperature, structured JSON output, chat memory and function calling"),
+        "Do your weekly review: 5 lines in the check-in (learned, built, blocked, shipped, earned)."]) ] } ] },
   { name: "Phase 2 · RAG: chat with your data", weeks: [
     { title: "Embeddings and vector search", ship: "Goal: docs embedded in Supabase pgvector", tasks: [
       T("w4a", "Days 1–2", "GenAI lesson 08: search applications", [
@@ -396,7 +401,7 @@ const PHASES = [
         "Write project2/README.md: what it does, the live link, how RAG works (a diagram or 3 lines), and your test score (e.g. 17/20).",
         "Record a 60-second demo and post it with the link."],
         [["Deploy on Streamlit Cloud", SL + "deploy/streamlit-community-cloud/deploy-your-app"]]),
-      REVIEW("w6d", "Phase 2 check: is project 2 live with a URL? If not, finishing it comes before Week 7.") ] } ] },
+      REVIEW("w6d", ["Phase 2 check: is project 2 live with a URL? If not, finishing it comes before Week 7.", QUIZ("embeddings, cosine similarity, chunking, pgvector search, RAG with citations and prompt injection")]) ] } ] },
   { name: "Phase 3 · Agents and tools", weeks: [
     { title: "Agent fundamentals", ship: "Goal: understand tool use end to end", tasks: [
       T("w7a", "Days 1–3", "Agents lessons 01–03 (one per day)", [
@@ -451,11 +456,12 @@ const PHASES = [
         "Either way: log every action the agent takes, and keep the rules from Day 2.",
         "Test with 10 realistic messages or issues."],
         [["WhatsApp Cloud API: get started", "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"], ["GitHub Issues API", "https://docs.github.com/en/rest/issues"]]),
-      T("w9c", "Days 6–7", "README, demo video, post it, Sunday review", [
+      T("w9c", "Days 6–7", "README, demo video, post it, weekly review", [
         "README: the problem, what the agent does, the rules it follows, a demo GIF or video, and how to run it.",
         "Record a 60-second demo of a real conversation or a real issue being triaged.",
         "Post it with the link. Tick Shipped in your check-in.",
-        "Sunday review, plus the phase 3 check: are all 3 projects live or demoable? List anything missing; Week 10 finishes it."]) ] } ] },
+        QUIZ("agents vs chatbots, the tool-calling loop, planning, MCP, agent memory and agent safety rules"),
+        "Weekly review, plus the phase 3 check: are all 3 projects live or demoable? List anything missing; Week 10 finishes it."]) ] } ] },
   { name: "Phase 4 · Make it pay", weeks: [
     { title: "Polish and position", ship: "Goal: a portfolio that says AI Engineer", tasks: [
       T("w10a", "Days 1–3", "Polish all 3 projects (one per day)", [
@@ -480,14 +486,15 @@ const PHASES = [
         "Show the project 3 demo, then offer a fixed setup price plus a small monthly fee for keeping it running.",
         "Log every pitch in your check-in: the business, the response, and the next step."]),
       T("w11b", "Days 4–6", "Apply to 10 remote AI engineer or full-stack roles", [
+        "Before you apply (~30 min): a mock interview. Ask Claude: \"Interview me for a junior AI engineer role. Ask me to walk through one of my 3 projects, then ask why I made 3 of my choices and how I'd fix one weakness. One question at a time, then score me and tell me what to tighten.\" Write the score in your check-in.",
         "Search for: \"AI engineer\", \"LLM engineer\", \"full-stack AI\", \"applied AI\". Focus on remote and junior-to-mid roles.",
         "Lead every application with your 3 live projects, not certificates.",
         "Tailor the first 2 lines to the company: what they build, and which of your projects is closest to it.",
         "Track them in a sheet: the company, the date, the link, and the status."]),
-      T("w11c", "Day 7", "Find AI-related Drips Wave issues, then do your Sunday review", [
+      T("w11c", "Day 7", "Find AI-related Drips Wave issues, then do your weekly review", [
         "Open Drips Wave and look for issues that involve LLMs, agents, AI tooling or automation.",
         "Pick 1–2 you can finish in a week and apply for them.",
-        "Do your Sunday review: count your pitches, applications and replies."],
+        "Do your weekly review: count your pitches, applications and replies."],
         [["Drips Wave", "https://www.drips.network/wave"]]) ] },
     { title: "Follow up and review", ship: "Goal: first paid AI gig or interview", tasks: [
       T("w12a", "Days 1–3", "Follow up on every pitch and application", [
@@ -504,7 +511,7 @@ const PHASES = [
         "Celebrate. Most people never finish 12 weeks of anything."]) ] } ] }
 ];
 const TASKS = [];
-{ let wn = 0; for (const p of PHASES) for (const w of p.weeks) { wn++; for (const t of w.tasks) { const nums = (t.day.match(/\d+/g) || ["7"]).map(Number); TASKS.push(Object.assign(t, { week: wn, start: (wn - 1) * 7 + nums[0], end: (wn - 1) * 7 + nums[nums.length - 1] })); } } }
+{ let wn = 0; for (const p of PHASES) for (const w of p.weeks) { wn++; for (const t of w.tasks) { if (BUILD.has(t.id)) t.how.push(EXPLAIN); const nums = (t.day.match(/\d+/g) || ["7"]).map(Number); TASKS.push(Object.assign(t, { week: wn, start: (wn - 1) * 7 + nums[0], end: (wn - 1) * 7 + nums[nums.length - 1] })); } } }
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, "0");
 const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());

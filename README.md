@@ -29,6 +29,6 @@ cp .env.example .env   # then paste your key from https://aistudio.google.com/ap
 | 4 | Write `week1/02_structured.py` (instructions inside the file) | Receipt text in, valid JSON out |
 | 5 | Make `02_structured.py` reliable: test 3 real receipts or invoices, check totals add up | All 3 parse correctly |
 | 6 | `git init`, push this folder to a public GitHub repo with a short README | There's a repo URL |
-| 7 | Sunday review: 5 lines in the tracker. Did I ship? Did I earn? | Check-in saved |
+| 7 | Weekly review: 5 lines in the tracker. Did I ship? Did I earn? | Check-in saved |
 
 Log every session in the tracker, even a bad one. A 20-minute day still counts toward the streak.

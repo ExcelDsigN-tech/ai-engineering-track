@@ -37,17 +37,17 @@ DTSTAMP:20261205T000000Z
 DTSTART;TZID=Africa/Lagos:20261206T140000
 DTEND;TZID=Africa/Lagos:20261206T160000
 RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL=20270221T235959Z
-SUMMARY:AI track: Sunday review + study (2h)
-DESCRIPTION:Open your tracker and do the Sunday review:\nhttps://claude.ai/artifact/66X2ux6AhhSip5ioXV24nH\n\nIn today's check-in answer: What did I learn? What did I build? What blocked me? Did I ship? Did I earn?\nThen pick next week's study slots.
+SUMMARY:AI track: Weekly review + study (2h)
+DESCRIPTION:Open your tracker and do the weekly review (or today's task if this isn't Day 7):\nhttps://claude.ai/artifact/66X2ux6AhhSip5ioXV24nH\n\nIn today's check-in answer: What did I learn? What did I build? What blocked me? Did I ship? Did I earn?\nThen pick next week's study slots.
 URL:https://claude.ai/artifact/66X2ux6AhhSip5ioXV24nH
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:AI track: Sunday review + study (2h)
+DESCRIPTION:AI track: Weekly review + study (2h)
 TRIGGER:-PT15M
 END:VALARM
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:AI track: Sunday review + study (2h)
+DESCRIPTION:AI track: Weekly review + study (2h)
 TRIGGER:-PT0M
 END:VALARM
 END:VEVENT
