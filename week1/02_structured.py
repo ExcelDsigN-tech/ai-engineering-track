@@ -80,12 +80,82 @@ IMPORTANT:
    printed subtotal, preserve both values.
 5. The price field represents the line total,
    not the unit price.
-6. Use YYYY-MM-DD for dates."""
+6. Use YYYY-MM-DD for dates.
+7. Short dates like 12/03/26 are DD/MM/YY.
+8. Put "working" first: list each item with its amount, add them up step by step,
+   then compare with the printed subtotal and total. Fill in the other keys after. """
+
+EXAMPLE_1 = """CEDAR GRILL - ABUJA
+Date: 2026-11-14
+1x Grilled Chicken Bowl    ₦12,500
+1x Sparkling Water          ₦2,000
+Subtotal                   ₦14,500
+Loyalty Promo (-15%)       -₦2,175
+VAT (7.5%)                    ₦924
+TOTAL PAID                 ₦13,249"""
+
+ANSWER_1 = {
+    "working": [
+        "Items: Grilled Chicken Bowl 12500, Sparkling Water 2000",
+        "12500 + 2000 = 14500, matches printed subtotal 14500",
+        "14500 - 2175 discount + 924 VAT = 13249, matches printed total 13249",
+    ],
+    "vendor": "CEDAR GRILL - ABUJA",
+    "date": "2026-11-14",
+    "currency": "NGN",
+    "items": [
+        {"name": "Grilled Chicken Bowl", "qty": 1, "price": 12500},
+        {"name": "Sparkling Water", "qty": 1, "price": 2000},
+    ],
+    "subtotal": 14500,
+    "discount": 2175,
+    "tax": 924,
+    "fees": 0,
+    "total": 13249,
+}
+
+EXAMPLE_2 = """KADUNA HARDWARE SUPPLY
+12/03/26  14:22
+2x Brass Padlock @ 9,500   ₦19,000
+1x Steel Tape Measure      ₦11,000
+VAT                         ₦2,250
+GRAND TOTAL                ₦32,250
+Card Ending *4910
+"""   
+
+ANSWER_2 = {
+    "working": [
+        "Items: Brass Padlock 19000, Steel Tape Measure 11000",
+        "19000 + 11000 = 30000, no printed subtotal to compare",
+        "30000 + 2250 VAT = 32250, matches printed total 32250",
+    ],
+    "vendor": "KADUNA HARDWARE SUPPLY",
+    "date": "2026-03-12",        # DD/MM/YY, so 12/03/26 is 2026-03-12
+    "currency": "NGN",
+    "items": [
+        {"name": "Brass Padlock", "qty": 2, "price": 19000},
+        {"name": "Steel Tape Measure", "qty": 1, "price": 11000}
+    ],
+    "subtotal": None,   # not printed, so None (it becomes null in JSON)
+    "discount": None,
+    "tax": 2250,
+    "fees": None,
+    "total": 32250,
+}
+
+
 
 resp = client.chat.completions.create(model=model, messages=[
     {"role": "system", "content": INSTRUCTIONS},
+    {"role": "user", "content": EXAMPLE_1},
+    {"role": "assistant", "content": json.dumps(ANSWER_1)},
+    {"role": "user", "content": EXAMPLE_2},
+    {"role": "assistant", "content": json.dumps(ANSWER_2)},
     {"role": "user", "content": RECEIPT}],
     response_format={"type": "json_object"})
+
+if resp.usage:
+    print(f"[{model} · tokens: {resp.usage.prompt_tokens} in, {resp.usage.completion_tokens} out]")
 
 data = json.loads(resp.choices[0].message.content)
 print(json.dumps(data, indent=2))
